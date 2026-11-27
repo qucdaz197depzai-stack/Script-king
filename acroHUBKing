@@ -1,0 +1,165 @@
+local Players = game:GetService("Players")
+local PlayerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+if PlayerGui:FindFirstChild("acroHUB") then
+	PlayerGui.acroHUB:Destroy()
+end
+
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "acroHUB"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = PlayerGui
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 520, 0, 340)
+MainFrame.Position = UDim2.new(0.5, -260, 0.5, -170)
+MainFrame.BackgroundColor3 = Color3.fromRGB(22, 24, 30)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 8)
+local stroke = Instance.new("UIStroke", MainFrame)
+stroke.Color = Color3.fromRGB(255, 170, 0)
+stroke.Thickness = 1.5
+
+local TopBar = Instance.new("Frame")
+TopBar.Size = UDim2.new(1, 0, 0, 38)
+TopBar.BackgroundColor3 = Color3.fromRGB(30, 33, 42)
+TopBar.BorderSizePixel = 0
+TopBar.Parent = MainFrame
+Instance.new("UICorner", TopBar).CornerRadius = UDim.new(0, 8)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -50, 1, 0)
+Title.Position = UDim2.new(0, 15, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "KING LEGACY | CLIENT MENU"
+Title.TextColor3 = Color3.fromRGB(255, 190, 40)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 15
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = TopBar
+
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Size = UDim2.new(0, 30, 0, 30)
+CloseBtn.Position = UDim2.new(1, -34, 0, 4)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 14
+CloseBtn.Parent = TopBar
+Instance.new("UICorner", CloseBtn).CornerRadius = UDim.new(0, 6)
+CloseBtn.MouseButton1Click:Connect(function() ScreenGui:Destroy() end)
+
+local Sidebar = Instance.new("Frame")
+Sidebar.Size = UDim2.new(0, 130, 1, -48)
+Sidebar.Position = UDim2.new(0, 8, 0, 44)
+Sidebar.BackgroundColor3 = Color3.fromRGB(28, 30, 38)
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = MainFrame
+Instance.new("UICorner", Sidebar).CornerRadius = UDim.new(0, 6)
+
+local sideLayout = Instance.new("UIListLayout", Sidebar)
+sideLayout.Padding = UDim.new(0, 6)
+sideLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+local sidePad = Instance.new("UIPadding", Sidebar)
+sidePad.PaddingTop = UDim.new(0, 8)
+
+local ContentArea = Instance.new("Frame")
+ContentArea.Size = UDim2.new(1, -152, 1, -48)
+ContentArea.Position = UDim2.new(0, 144, 0, 44)
+ContentArea.BackgroundColor3 = Color3.fromRGB(28, 30, 38)
+ContentArea.BorderSizePixel = 0
+ContentArea.Parent = MainFrame
+Instance.new("UICorner", ContentArea).CornerRadius = UDim.new(0, 6)
+
+local Tabs = {}
+
+local function CreateTab(name)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(0, 114, 0, 32)
+	btn.BackgroundColor3 = Color3.fromRGB(38, 41, 52)
+	btn.Text = name
+	btn.TextColor3 = Color3.fromRGB(180, 180, 180)
+	btn.Font = Enum.Font.GothamSemibold
+	btn.TextSize = 13
+	btn.Parent = Sidebar
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+
+	local page = Instance.new("ScrollingFrame")
+	page.Size = UDim2.new(1, -16, 1, -16)
+	page.Position = UDim2.new(0, 8, 0, 8)
+	page.BackgroundTransparency = 1
+	page.ScrollBarThickness = 3
+	page.CanvasSize = UDim2.new(0, 0, 0, 0)
+	page.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	page.Visible = false
+	page.Parent = ContentArea
+
+	local layout = Instance.new("UIListLayout", page)
+	layout.Padding = UDim.new(0, 8)
+
+	local function selectTab()
+		for _, t in ipairs(Tabs) do
+			t.Page.Visible = false
+			t.Btn.BackgroundColor3 = Color3.fromRGB(38, 41, 52)
+			t.Btn.TextColor3 = Color3.fromRGB(180, 180, 180)
+		end
+		page.Visible = true
+		btn.BackgroundColor3 = Color3.fromRGB(255, 170, 0)
+		btn.TextColor3 = Color3.fromRGB(20, 20, 20)
+	end
+
+	btn.MouseButton1Click:Connect(selectTab)
+	table.insert(Tabs, {Btn = btn, Page = page})
+	if #Tabs == 1 then selectTab() end
+	return page
+end
+
+local function CreateToggle(parentPage, text, callback)
+	local enabled = false
+	local frame = Instance.new("Frame")
+	frame.Size = UDim2.new(1, -6, 0, 36)
+	frame.BackgroundColor3 = Color3.fromRGB(36, 39, 48)
+	frame.Parent = parentPage
+	Instance.new("UICorner", frame).CornerRadius = UDim.new(0, 6)
+
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.new(1, -64, 1, 0)
+	label.Position = UDim2.new(0, 12, 0, 0)
+	label.BackgroundTransparency = 1
+	label.Text = text
+	label.TextColor3 = Color3.fromRGB(235, 235, 235)
+	label.Font = Enum.Font.Gotham
+	label.TextSize = 13
+	label.TextXAlignment = Enum.TextXAlignment.Left
+	label.Parent = frame
+
+	local toggle = Instance.new("TextButton")
+	toggle.Size = UDim2.new(0, 44, 0, 22)
+	toggle.Position = UDim2.new(1, -52, 0.5, -11)
+	toggle.BackgroundColor3 = Color3.fromRGB(70, 75, 90)
+	toggle.Text = "OFF"
+	toggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+	toggle.Font = Enum.Font.GothamBold
+	toggle.TextSize = 11
+	toggle.Parent = frame
+	Instance.new("UICorner", toggle).CornerRadius = UDim.new(0, 6)
+
+	toggle.MouseButton1Click:Connect(function()
+		enabled = not enabled
+		toggle.Text = enabled and "ON" or "OFF"
+		toggle.BackgroundColor3 = enabled and Color3.fromRGB(255, 170, 0) or Color3.fromRGB(70, 75, 90)
+		toggle.TextColor3 = enabled and Color3.fromRGB(20, 20, 20) or Color3.fromRGB(255, 255, 255)
+		if callback then callback(enabled) end
+	end)
+end
+
+-- Ví dụ sử dụng
+local MainTab = CreateTab("Main")
+CreateToggle(MainTab, "Auto Farm", function(state)
+	print("Auto Farm:", state)
+end)
